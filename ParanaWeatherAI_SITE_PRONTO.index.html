@@ -78,125 +78,116 @@ footer{text-align:center;color:#668096;font-size:11px;padding:25px}
 </header>
 
 <main>
-  <section class="welcome">
-    <div>
-      <div class="eyebrow">CENTRAL METEOROLÓGICA INTELIGENTE</div>
-      <h1>Olá! Bem-vindo à estação 👋</h1>
-      <p class="muted">Sua central de observação meteorológica está pronta.</p>
-    </div>
-    <div>
-      <button id="activateVoice">🔊 Ativar voz</button>
-      <button id="stopVoice" class="ghost">🔇 Silenciar</button>
-    </div>
-  </section>
-
-  <div class="grid metrics">
-    <article class="metric"><span>🌡️ Temperatura</span><strong id="temp">-- °C</strong><small id="tempNote">Aguardando leitura</small></article>
-    <article class="metric"><span>💧 Umidade</span><strong id="humidity">-- %</strong><small>Umidade relativa</small></article>
-    <article class="metric"><span>🧲 Hall analógico</span><strong id="hallA">--</strong><small>Leitura analógica</small></article>
-    <article class="metric"><span>📡 Medições</span><strong id="count">0</strong><small>Registros locais</small></article>
+<section class="welcome">
+  <div>
+    <div class="eyebrow">CENTRAL METEOROLÓGICA INTELIGENTE</div>
+    <h1>Olá! Bem-vindo à estação 👋</h1>
+    <p class="muted">Sua central de observação meteorológica está pronta.</p>
   </div>
-
-  <div class="grid two">
-    <article class="card">
-      <h2>🔌 Conectar Arduino</h2>
-      <p class="muted">Conecte sua estação pelo USB. Feche o Monitor Serial antes de conectar.</p>
-      <button id="connect">Conectar Arduino</button>
-      <button id="demo" class="ghost">Dados de demonstração</button>
-      <p id="serialMsg" class="msg">Aguardando conexão.</p>
-    </article>
-
-    <article class="card">
-      <h2>🧠 Inteligência da estação</h2>
-      <p id="analysis">Aguardando as primeiras medições.</p>
-      <button id="speakAnalysis" class="ghost">🔊 Ouvir análise</button>
-    </article>
+  <div>
+    <button id="activateVoice">🔊 Ativar voz</button>
+    <button id="stopVoice" class="ghost">🔇 Silenciar</button>
   </div>
+</section>
 
+<div class="grid metrics">
+  <article class="metric"><span>🌡️ Temperatura</span><strong id="temp">-- °C</strong><small id="tempNote">Aguardando leitura</small></article>
+  <article class="metric"><span>💧 Umidade</span><strong id="humidity">-- %</strong><small>Umidade relativa</small></article>
+  <article class="metric"><span>🧲 Hall analógico</span><strong id="hallA">--</strong><small>Leitura analógica</small></article>
+  <article class="metric"><span>📡 Medições</span><strong id="count">0</strong><small>Registros locais</small></article>
+</div>
+
+<div class="grid two">
   <article class="card">
-    <h2>📊 Painel de gráficos</h2>
-    <p class="muted">Gráficos atualizados com as leituras recebidas e também a cada hora.</p>
-    <div class="chartGrid">
-      <div class="chartBox"><h3>Temperatura: linha</h3><canvas id="lineChart"></canvas></div>
-      <div class="chartBox"><h3>Temperatura: barras</h3><canvas id="barChart"></canvas></div>
-      <div class="chartBox"><h3>Distribuição de temperatura</h3><canvas id="pieChart"></canvas></div>
-      <div class="chartBox"><h3>Umidade: rosca</h3><canvas id="doughnutChart"></canvas></div>
-      <div class="chartBox"><h3>Comparação dos sensores: radar</h3><canvas id="radarChart"></canvas></div>
-      <div class="chartBox"><h3>Temperatura: área polar</h3><canvas id="polarChart"></canvas></div>
-      <div class="chartBox"><h3>Temperatura e umidade: dispersão</h3><canvas id="scatterChart"></canvas></div>
-      <div class="chartBox"><h3>Leituras: bolhas</h3><canvas id="bubbleChart"></canvas></div>
-    </div>
-    <p class="muted" id="chartStatus">Aguardando medições.</p>
+    <h2>🔌 Conectar Arduino</h2>
+    <p class="muted">Conecte sua estação pelo USB. Feche o Monitor Serial antes de conectar.</p>
+    <button id="connect">Conectar Arduino</button>
+    <button id="disconnect" class="ghost">Desconectar</button>
+    <button id="demo" class="ghost">Dados de demonstração</button>
+    <p id="serialMsg" class="msg">Aguardando conexão.</p>
   </article>
-
-  <article class="card" id="comparisonSection">
-    <h2>🗺️ Comparação com outras cidades do Paraná</h2>
-    <p class="muted">Compare a leitura atual da sua estação em Guarapuava com dados de outras cidades. Cadastre os valores medidos ou consultados por você, incluindo a origem.</p>
-
-    <div class="compareStats">
-      <div class="compareStat"><span class="muted">🔥 Cidade mais quente</span><strong id="warmestCity">--</strong><small id="warmestTemp">Sem dados</small></div>
-      <div class="compareStat"><span class="muted">❄️ Cidade mais fria</span><strong id="coldestCity">--</strong><small id="coldestTemp">Sem dados</small></div>
-      <div class="compareStat"><span class="muted">📍 Cidades comparadas</span><strong id="cityCount">0</strong><small>Inclui Guarapuava quando houver leitura</small></div>
-    </div>
-
-    <form id="stationForm" class="compareForm">
-      <input id="stationCity" placeholder="Cidade (ex.: Curitiba)" required maxlength="45">
-      <input id="stationTemp" type="number" step="0.1" placeholder="Temperatura °C" required>
-      <input id="stationHumidity" type="number" min="0" max="100" step="0.1" placeholder="Umidade %" required>
-      <input id="stationSource" placeholder="Fonte (ex.: medição local)" maxlength="80">
-      <button type="submit">＋ Adicionar cidade à comparação</button>
-    </form>
-
-    <div class="chartBox"><h3>Temperatura por cidade</h3><canvas id="stationChart"></canvas></div>
-
-    <div class="tablewrap" style="margin-top:14px">
-      <table>
-        <thead>
-          <tr><th>Cidade</th><th>Temperatura</th><th>Umidade</th><th>Origem / horário</th><th>Ação</th></tr>
-        </thead>
-        <tbody id="stationRows">
-          <tr><td colspan="5">Cadastre outras cidades para começar a comparação.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p class="compareHint" id="comparisonStatus">Os dados cadastrados ficam salvos neste navegador. A leitura de Guarapuava vem do Arduino conectado.</p>
-  </article>
-
   <article class="card">
-    <h2>🤖 Converse com a Paraná Weather AI</h2>
-    <p class="muted">Converse sobre a estação, meteorologia, Arduino, sensores, ciência, funcionamento e futuras melhorias.</p>
-    <div class="chat" id="chat"></div>
-    <div class="chatentry">
-      <input id="question" placeholder="Converse comigo sobre a estação...">
-      <button id="send">Enviar</button>
-      <button id="listen" class="ghost" title="Falar com a IA">🎙️</button>
-    </div>
-    <p class="voiceStatus" id="voiceStatus">Voz pronta para conversar.</p>
+    <h2>🧠 Inteligência da estação</h2>
+    <p id="analysis">Aguardando as primeiras medições.</p>
+    <button id="speakAnalysis" class="ghost">🔊 Ouvir análise</button>
   </article>
+</div>
 
-  <article class="card">
-    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-      <h2>📚 Histórico da estação</h2>
-      <div>
-        <button id="export" class="ghost">Exportar CSV</button>
-        <button id="clear" class="ghost">Limpar histórico</button>
-      </div>
+<article class="card">
+  <h2>📊 Painel de gráficos</h2>
+  <p class="muted">Gráficos atualizados com as leituras recebidas e também a cada hora.</p>
+  <div class="chartGrid">
+    <div class="chartBox"><h3>Temperatura: linha</h3><canvas id="lineChart"></canvas></div>
+    <div class="chartBox"><h3>Temperatura: barras</h3><canvas id="barChart"></canvas></div>
+    <div class="chartBox"><h3>Distribuição de temperatura</h3><canvas id="pieChart"></canvas></div>
+    <div class="chartBox"><h3>Umidade: rosca</h3><canvas id="doughnutChart"></canvas></div>
+    <div class="chartBox"><h3>Comparação dos sensores: radar</h3><canvas id="radarChart"></canvas></div>
+    <div class="chartBox"><h3>Temperatura: área polar</h3><canvas id="polarChart"></canvas></div>
+    <div class="chartBox"><h3>Temperatura e umidade: dispersão</h3><canvas id="scatterChart"></canvas></div>
+    <div class="chartBox"><h3>Leituras: bolhas</h3><canvas id="bubbleChart"></canvas></div>
+  </div>
+  <p class="muted" id="chartStatus">Aguardando medições.</p>
+</article>
+
+<article class="card" id="comparisonSection">
+  <h2>🗺️ Comparação com outras cidades do Paraná</h2>
+  <p class="muted">Compare a leitura atual da sua estação em Guarapuava com dados de outras cidades. Cadastre os valores medidos ou consultados por você, incluindo a origem.</p>
+  <div class="compareStats">
+    <div class="compareStat"><span class="muted">🔥 Cidade mais quente</span><strong id="warmestCity">--</strong><small id="warmestTemp">Sem dados</small></div>
+    <div class="compareStat"><span class="muted">❄️ Cidade mais fria</span><strong id="coldestCity">--</strong><small id="coldestTemp">Sem dados</small></div>
+    <div class="compareStat"><span class="muted">📍 Cidades comparadas</span><strong id="cityCount">0</strong><small>Inclui Guarapuava quando houver leitura</small></div>
+  </div>
+  <form id="stationForm" class="compareForm">
+    <input id="stationCity" placeholder="Cidade (ex.: Curitiba)" required maxlength="45">
+    <input id="stationTemp" type="number" step="0.1" placeholder="Temperatura °C" required>
+    <input id="stationHumidity" type="number" min="0" max="100" step="0.1" placeholder="Umidade %" required>
+    <input id="stationSource" placeholder="Fonte (ex.: medição local)" maxlength="80">
+    <button type="submit">＋ Adicionar cidade à comparação</button>
+  </form>
+  <div class="chartBox"><h3>Temperatura por cidade</h3><canvas id="stationChart"></canvas></div>
+  <div class="tablewrap" style="margin-top:14px">
+    <table>
+      <thead><tr><th>Cidade</th><th>Temperatura</th><th>Umidade</th><th>Origem / horário</th><th>Ação</th></tr></thead>
+      <tbody id="stationRows"><tr><td colspan="5">Cadastre outras cidades para começar a comparação.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="compareHint" id="comparisonStatus">Os dados cadastrados ficam salvos neste navegador. A leitura de Guarapuava vem do Arduino conectado.</p>
+</article>
+
+<article class="card">
+  <h2>🤖 Converse com a Paraná Weather AI</h2>
+  <p class="muted">Converse sobre a estação, meteorologia, Arduino, sensores, ciência, funcionamento e futuras melhorias.</p>
+  <div class="chat" id="chat"></div>
+  <div class="chatentry">
+    <input id="question" placeholder="Converse comigo sobre a estação...">
+    <button id="send">Enviar</button>
+    <button id="listen" class="ghost" title="Falar com a IA">🎙️</button>
+  </div>
+  <p class="voiceStatus" id="voiceStatus">Voz pronta para conversar.</p>
+</article>
+
+<article class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+    <h2>📚 Histórico da estação</h2>
+    <div>
+      <button id="export" class="ghost">Exportar CSV</button>
+      <button id="clear" class="ghost">Limpar histórico</button>
     </div>
-    <div class="tablewrap">
-      <table>
-        <thead>
-          <tr><th>Data e hora</th><th>Temperatura</th><th>Umidade</th><th>Hall A0</th><th>Hall digital</th></tr>
-        </thead>
-        <tbody id="rows"><tr><td colspan="5">Nenhuma medição.</td></tr></tbody>
-      </table>
-    </div>
-  </article>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Data e hora</th><th>Temperatura</th><th>Umidade</th><th>Hall A0</th><th>Hall digital</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="5">Nenhuma medição.</td></tr></tbody>
+    </table>
+  </div>
+</article>
 </main>
 
 <footer>PARANÁ WEATHER AI · Projeto experimental de estação meteorológica</footer>
 
 <script>
+"use strict";
+
 const $ = id => document.getElementById(id);
 
 let readings = [];
@@ -210,47 +201,50 @@ let stations = [];
 let stationChart = null;
 let serialConnecting = false;
 let serialReading = false;
+let stopSerial = false;
 
 const fmt = n => Number(n).toFixed(1);
 
-try {
-  readings = JSON.parse(localStorage.getItem("pwaReadings") || "[]");
-  conversation = JSON.parse(localStorage.getItem("pwaChat") || "[]");
-  facts = JSON.parse(localStorage.getItem("pwaFacts") || "[]");
-  stations = JSON.parse(localStorage.getItem("pwaStations") || "[]");
-} catch(e) {
-  readings = [];
-  conversation = [];
-  facts = [];
-  stations = [];
+function loadArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch(e) {
+    return [];
+  }
 }
 
+readings = loadArray("pwaReadings");
+conversation = loadArray("pwaChat");
+facts = loadArray("pwaFacts");
+stations = loadArray("pwaStations");
+
 function saveData() {
-  localStorage.setItem("pwaReadings",JSON.stringify(readings));
-  localStorage.setItem("pwaChat",JSON.stringify(conversation));
-  localStorage.setItem("pwaFacts",JSON.stringify(facts));
-  localStorage.setItem("pwaStations",JSON.stringify(stations));
+  try {
+    localStorage.setItem("pwaReadings",JSON.stringify(readings));
+    localStorage.setItem("pwaChat",JSON.stringify(conversation));
+    localStorage.setItem("pwaFacts",JSON.stringify(facts));
+    localStorage.setItem("pwaStations",JSON.stringify(stations));
+  } catch(e) {
+    console.error("Não foi possível salvar os dados:",e);
+  }
 }
 
 /* VOZ */
 
 function getBrazilianVoice() {
+  if(!("speechSynthesis" in window)) return null;
   const voices = speechSynthesis.getVoices();
-  return voices.find(v => v.lang && v.lang.toLowerCase() === "pt-br")
-      || voices.find(v => v.lang && v.lang.toLowerCase().startsWith("pt"))
-      || null;
+  return voices.find(v=>v.lang && v.lang.toLowerCase()==="pt-br")
+    || voices.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt"))
+    || null;
 }
 
 function say(text) {
   if(!voiceEnabled || !("speechSynthesis" in window)) return;
-
   speechSynthesis.cancel();
 
-  const clean = String(text)
-    .replace(/[*_#`]/g,"")
-    .replace(/\s+/g," ")
-    .trim();
-
+  const clean = String(text).replace(/[*_#`]/g,"").replace(/\s+/g," ").trim();
   const utterance = new SpeechSynthesisUtterance(clean);
   utterance.lang = "pt-BR";
   utterance.rate = 0.94;
@@ -260,33 +254,22 @@ function say(text) {
   const voice = getBrazilianVoice();
   if(voice) utterance.voice = voice;
 
-  utterance.onstart = () => {
-    $("voiceStatus").textContent = "🔊 A IA está falando...";
-  };
-
-  utterance.onend = () => {
-    $("voiceStatus").textContent = "Voz pronta para conversar.";
-  };
-
-  utterance.onerror = () => {
-    $("voiceStatus").textContent = "Clique em Ativar voz para liberar a fala.";
-  };
+  utterance.onstart = ()=>$("voiceStatus").textContent="🔊 A IA está falando...";
+  utterance.onend = ()=>$("voiceStatus").textContent="Voz pronta para conversar.";
+  utterance.onerror = ()=>$("voiceStatus").textContent="Clique em Ativar voz para liberar a fala.";
 
   speechSynthesis.speak(utterance);
 }
 
-function activateVoice() {
+$("activateVoice").onclick = () => {
   voiceEnabled = true;
-  speechSynthesis.cancel();
   say("Olá! Minha voz está ativada. Vamos conversar sobre nossa estação meteorológica!");
   $("voiceStatus").textContent = "Voz ativada.";
-}
-
-$("activateVoice").onclick = activateVoice;
+};
 
 $("stopVoice").onclick = () => {
   voiceEnabled = false;
-  speechSynthesis.cancel();
+  if("speechSynthesis" in window) speechSynthesis.cancel();
   $("voiceStatus").textContent = "Voz silenciada.";
 };
 
@@ -302,7 +285,7 @@ function addMessage(text,who) {
 
 function remember(text) {
   facts.push({text,time:new Date().toISOString()});
-  if(facts.length > 100) facts.shift();
+  if(facts.length>100) facts.shift();
   saveData();
 }
 
@@ -312,20 +295,14 @@ function localBrain(question) {
 
   if(q.includes("compar") || q.includes("outras cidades") || q.includes("outras estacoes") || q.includes("mais quente") || q.includes("mais fria") || q.includes("mais frio") || q.includes("menor temperatura") || q.includes("maior temperatura entre")) {
     const all = getComparisonData();
-
-    if(!all.length) {
-      return "Ainda não há dados suficientes para comparar as cidades. Conecte o Arduino para incluir Guarapuava e cadastre outras cidades na seção de comparação.";
-    }
-
+    if(!all.length) return "Ainda não há dados suficientes para comparar as cidades. Conecte o Arduino para incluir Guarapuava e cadastre outras cidades na seção de comparação.";
     const warm = [...all].sort((a,b)=>b.temp-a.temp)[0];
     const cold = [...all].sort((a,b)=>a.temp-b.temp)[0];
-
     return "Na comparação cadastrada, a cidade mais quente é "+warm.city+", com "+fmt(warm.temp)+" °C. A mais fria é "+cold.city+", com "+fmt(cold.temp)+" °C. Estou considerando "+all.length+" cidades. Esses valores vêm das medições registradas no site, não de uma previsão automática.";
   }
 
   if(/\b(lembre|memorize|guarde|salve)\b/.test(q)) {
     const fact = question.replace(/^(lembre|memorize|guarde|salve)(-se)?( que)?\s*/i,"").trim();
-
     if(fact) {
       remember(fact);
       return "Pronto! Guardei essa informação na minha memória local. Vou poder consultá-la nas próximas conversas neste navegador.";
@@ -333,96 +310,59 @@ function localBrain(question) {
   }
 
   if(q.includes("o que voce lembra") || q.includes("minha memoria")) {
-    return facts.length
-      ? "Estas são as informações que guardei: " + facts.map(x=>x.text).join(". ")
-      : "Ainda não tenho informações pessoais guardadas. Você pode dizer: lembre que minha estação fica no Paraná.";
+    return facts.length ? "Estas são as informações que guardei: "+facts.map(x=>x.text).join(". ") : "Ainda não tenho informações pessoais guardadas. Você pode dizer: lembre que minha estação fica no Paraná.";
   }
 
-  if(q.includes("quem e voce")) {
-    return "Eu sou a Paraná Weather AI! Sou a assistente virtual criada para acompanhar e explicar sua estação meteorológica. Posso conversar sobre o projeto, ensinar meteorologia, explicar os sensores, ajudar com o Arduino e pensar em melhorias. Também posso analisar as medições que chegam à estação.";
-  }
+  if(q.includes("quem e voce")) return "Eu sou a Paraná Weather AI! Sou a assistente virtual criada para acompanhar e explicar sua estação meteorológica. Posso conversar sobre o projeto, ensinar meteorologia, explicar os sensores, ajudar com o Arduino e pensar em melhorias. Também posso analisar as medições que chegam à estação.";
 
-  if(q.includes("o que e a estacao") || q.includes("para que serve") || q.includes("objetivo")) {
-    return "Nossa estação meteorológica é um projeto de monitoramento ambiental. Ela utiliza sensores conectados ao Arduino para coletar informações do ambiente. O site recebe essas informações, organiza o histórico, apresenta gráficos e permite que a inteligência artificial explique o funcionamento do projeto. A ideia é transformar medidas eletrônicas em informações fáceis de entender.";
-  }
+  if(q.includes("o que e a estacao") || q.includes("para que serve") || q.includes("objetivo")) return "Nossa estação meteorológica é um projeto de monitoramento ambiental. Ela utiliza sensores conectados ao Arduino para coletar informações do ambiente. O site recebe essas informações, organiza o histórico, apresenta gráficos e permite que a inteligência artificial explique o funcionamento do projeto.";
 
-  if(q.includes("como funciona") || q.includes("funcionamento")) {
-    return "O funcionamento acontece em etapas! Primeiro, os sensores captam informações do ambiente. Depois, o Arduino lê os sinais elétricos e envia os valores pela comunicação USB. O navegador recebe os dados, registra tudo no histórico e atualiza os gráficos. Eu fico aqui para explicar o projeto e ajudar a interpretar o que está acontecendo.";
-  }
+  if(q.includes("como funciona") || q.includes("funcionamento")) return "O funcionamento acontece em etapas! Primeiro, os sensores captam informações do ambiente. Depois, o Arduino lê os sinais elétricos e envia os valores pela comunicação USB. O navegador recebe os dados, registra tudo no histórico e atualiza os gráficos. Eu fico aqui para explicar o projeto e ajudar a interpretar o que está acontecendo.";
 
-  if(q.includes("arduino")) {
-    return "O Arduino é o controlador eletrônico da nossa estação. Ele recebe os sinais dos sensores, transforma esses sinais em valores e envia as informações ao computador. Ele funciona como o centro de coleta da estação. No nosso projeto, a comunicação com o site acontece pela porta USB e pela comunicação serial.";
-  }
+  if(q.includes("arduino")) return "O Arduino é o controlador eletrônico da nossa estação. Ele recebe os sinais dos sensores, transforma esses sinais em valores e envia as informações ao computador. No nosso projeto, a comunicação com o site acontece pela porta USB e pela comunicação serial.";
 
-  if(q.includes("sensor")) {
-    return "Os sensores são os sentidos da estação! Eles percebem características físicas do ambiente e transformam essas informações em sinais que o Arduino consegue ler. Podemos adicionar sensores de temperatura, umidade, pressão, chuva, vento e luminosidade. Cada sensor amplia o que a estação consegue observar.";
-  }
+  if(q.includes("sensor")) return "Os sensores são os sentidos da estação! Eles percebem características físicas do ambiente e transformam essas informações em sinais que o Arduino consegue ler. Podemos adicionar sensores de temperatura, umidade, pressão, chuva, vento e luminosidade.";
 
   if(q.includes("temperatura")) {
-    return "A temperatura indica o estado térmico do ambiente. É uma das informações mais importantes de uma estação meteorológica. Podemos acompanhar sua evolução ao longo do tempo e comparar diferentes períodos. Se você quiser, também posso explicar como funciona um sensor de temperatura como o LM35.";
+    if(last && (q.includes("atual") || q.includes("agora") || q.includes("quanto"))) return "A última leitura recebida pela estação foi de "+fmt(last.temp)+" graus Celsius, com umidade de "+fmt(last.humidity)+" por cento.";
+    return "A temperatura indica o estado térmico do ambiente. É uma das informações mais importantes de uma estação meteorológica. Podemos acompanhar sua evolução ao longo do tempo e comparar diferentes períodos.";
   }
 
-  if(q.includes("umidade")) {
-    return "A umidade relativa indica quanto vapor de água existe no ar em relação ao máximo que ele poderia conter naquela temperatura. Ela é expressa em porcentagem. A temperatura e a umidade juntas ajudam a compreender melhor as condições do ambiente.";
-  }
+  if(q.includes("umidade")) return "A umidade relativa indica quanto vapor de água existe no ar em relação ao máximo que ele poderia conter naquela temperatura. Ela é expressa em porcentagem. A temperatura e a umidade juntas ajudam a compreender melhor as condições do ambiente.";
 
-  if(q.includes("chuva") || q.includes("pluviometro")) {
-    return "A chuva acontece quando gotículas de água nas nuvens crescem e ficam pesadas o suficiente para cair. Nossa estação pode ganhar um pluviômetro para medir a quantidade de chuva acumulada. Com esse componente, poderíamos criar gráficos de precipitação também.";
-  }
+  if(q.includes("chuva") || q.includes("pluviometro")) return "A chuva acontece quando gotículas de água nas nuvens crescem e ficam pesadas o suficiente para cair. Nossa estação pode ganhar um pluviômetro para medir a quantidade de chuva acumulada.";
 
-  if(q.includes("pressao")) {
-    return "A pressão atmosférica é a força exercida pelo peso do ar. Ela é muito útil para acompanhar mudanças no tempo. Podemos adicionar um BMP280 ou BME280 à estação para medir pressão atmosférica. Isso ampliaria bastante as análises meteorológicas.";
-  }
+  if(q.includes("pressao")) return "A pressão atmosférica é a força exercida pelo peso do ar. Ela é muito útil para acompanhar mudanças no tempo. Podemos adicionar um BMP280 ou BME280 à estação para medir pressão atmosférica.";
 
-  if(q.includes("vento") || q.includes("anemometro")) {
-    return "O vento é o movimento do ar. Para medir sua velocidade, podemos instalar um anemômetro. Para descobrir sua direção, podemos utilizar um sensor de direção ou uma biruta com sistema de leitura. Assim nossa estação poderia observar mais características do clima.";
-  }
+  if(q.includes("vento") || q.includes("anemometro")) return "O vento é o movimento do ar. Para medir sua velocidade, podemos instalar um anemômetro. Para descobrir sua direção, podemos utilizar um sensor de direção.";
 
-  if(q.includes("nuvem")) {
-    return "As nuvens são formadas por pequenas gotículas de água ou cristais de gelo suspensos na atmosfera. Existem vários tipos, como cirros, cúmulos e estratos. Observar o formato e a evolução das nuvens pode ajudar a compreender as condições do tempo.";
-  }
+  if(q.includes("nuvem")) return "As nuvens são formadas por pequenas gotículas de água ou cristais de gelo suspensos na atmosfera. Existem vários tipos, como cirros, cúmulos e estratos.";
 
-  if(q.includes("grafico")) {
-    return "Os gráficos transformam os registros da estação em informações visuais. Temos gráficos de linha, barras, pizza, rosca, radar, área polar, dispersão e bolhas. Cada formato ajuda a observar os dados de uma maneira diferente. Eles são atualizados quando chegam novas medições e também a cada hora.";
-  }
+  if(q.includes("grafico")) return "Os gráficos transformam os registros da estação em informações visuais. Temos gráficos de linha, barras, pizza, rosca, radar, área polar, dispersão e bolhas. Eles são atualizados quando chegam novas medições e também a cada hora.";
 
-  if(q.includes("memoria") || q.includes("historico")) {
-    return "A estação possui um pequeno banco de dados local no navegador. Ele guarda as medições, as conversas e as informações que você pedir para eu lembrar. Esses registros ficam neste aparelho e navegador. Limpar os dados do navegador pode apagar essas informações.";
-  }
+  if(q.includes("memoria") || q.includes("historico")) return "A estação possui um pequeno banco de dados local no navegador. Ele guarda as medições, as conversas e as informações que você pedir para eu lembrar. Esses registros ficam neste aparelho e navegador.";
 
-  if(q.includes("melhorar") || q.includes("melhoria") || q.includes("adicionar")) {
-    return "Podemos evoluir bastante a estação! Algumas ideias são adicionar um sensor de pressão BMP280, um pluviômetro, um anemômetro, um sensor de luminosidade e um relógio de tempo real. Também podemos criar alertas meteorológicos, mapas, relatórios e gráficos comparativos. Qual dessas melhorias você gostaria de construir primeiro?";
-  }
+  if(q.includes("melhorar") || q.includes("melhoria") || q.includes("adicionar")) return "Podemos evoluir bastante a estação! Algumas ideias são adicionar um sensor de pressão BMP280, um pluviômetro, um anemômetro, um sensor de luminosidade e um relógio de tempo real. Também podemos criar alertas meteorológicos, mapas, relatórios e gráficos comparativos.";
 
-  if(q.includes("previsao")) {
-    return "Uma previsão meteorológica confiável precisa de várias informações, como temperatura, umidade, pressão atmosférica, vento e precipitação. Nossa estação pode coletar parte desses dados, mas não deve inventar uma previsão usando apenas temperatura e umidade. Podemos ampliar os sensores para melhorar as análises.";
-  }
+  if(q.includes("previsao")) return "Uma previsão meteorológica confiável precisa de várias informações, como temperatura, umidade, pressão atmosférica, vento e precipitação. Nossa estação pode coletar parte desses dados, mas não deve inventar uma previsão usando apenas temperatura e umidade.";
 
-  if(q.includes("hall")) {
-    return "O sensor Hall detecta campos magnéticos. Dependendo do modelo, pode fornecer uma leitura analógica ou uma saída digital. Ele não mede diretamente chuva, vento ou temperatura. Na nossa estação, podemos acompanhar sua leitura como uma informação adicional do projeto.";
-  }
+  if(q.includes("hall")) return "O sensor Hall detecta campos magnéticos. Dependendo do modelo, pode fornecer uma leitura analógica ou uma saída digital. Ele não mede diretamente chuva, vento ou temperatura.";
 
-  if(q.includes("oi") || q.includes("ola") || q.includes("bom dia") || q.includes("boa tarde")) {
-    return "Olá! Que bom ter você por aqui. Nossa estação está pronta para conversar. Podemos falar sobre o Arduino, os sensores, meteorologia, os gráficos ou as próximas melhorias do projeto. O que você gostaria de explorar?";
-  }
+  if(q.includes("oi") || q.includes("ola") || q.includes("bom dia") || q.includes("boa tarde")) return "Olá! Que bom ter você por aqui. Nossa estação está pronta para conversar. Podemos falar sobre o Arduino, os sensores, meteorologia, os gráficos ou as próximas melhorias do projeto.";
 
-  if(q.includes("obrigado") || q.includes("obrigada")) {
-    return "Por nada! Estou aqui para ajudar a desenvolver nossa estação. Sempre podemos aprender mais, testar componentes e melhorar o projeto.";
-  }
+  if(q.includes("obrigado") || q.includes("obrigada")) return "Por nada! Estou aqui para ajudar a desenvolver nossa estação. Sempre podemos aprender mais, testar componentes e melhorar o projeto.";
 
   if(q.includes("maior temperatura") || q.includes("temperatura maxima")) {
-    if(!readings.length) return "Ainda não tenho medições reais. Quando o Arduino enviar dados, poderei consultar a maior temperatura registrada.";
-    return "A maior temperatura registrada neste histórico é " + fmt(Math.max(...readings.map(r=>r.temp))) + " graus Celsius.";
+    if(!readings.length) return "Ainda não tenho medições reais.";
+    return "A maior temperatura registrada neste histórico é "+fmt(Math.max(...readings.map(r=>r.temp)))+" graus Celsius.";
   }
 
   if(q.includes("temperatura atual") || q.includes("quanto esta fazendo")) {
     if(!last) return "Ainda não recebi dados do Arduino. Conecte a estação para consultar a última medição.";
-    return "A última leitura recebida pela estação foi de " + fmt(last.temp) + " graus Celsius, com umidade de " + fmt(last.humidity) + " por cento.";
+    return "A última leitura recebida foi de "+fmt(last.temp)+" graus Celsius, com umidade de "+fmt(last.humidity)+" por cento.";
   }
 
-  if(q.includes("ajuda") || q.includes("assuntos")) {
-    return "Podemos conversar sobre o projeto da estação, Arduino, sensores, temperatura, umidade, chuva, pressão atmosférica, vento, nuvens, gráficos, memória, programação, melhorias e comparar as cidades cadastradas no painel. Também posso consultar algumas informações do histórico.";
-  }
+  if(q.includes("ajuda") || q.includes("assuntos")) return "Podemos conversar sobre o projeto da estação, Arduino, sensores, temperatura, umidade, chuva, pressão atmosférica, vento, nuvens, gráficos, memória, programação, melhorias e comparar as cidades cadastradas no painel.";
 
   return "Legal! Quero entender melhor o que você está pensando. Nossa conversa pode envolver a estação meteorológica, seus componentes, o Arduino, programação, meteorologia ou ideias para evoluir o projeto. Pode me explicar um pouco mais?";
 }
@@ -430,30 +370,23 @@ function localBrain(question) {
 function sendMessage() {
   const q = $("question").value.trim();
   if(!q) return;
-
-  $("question").value = "";
+  $("question").value="";
   addMessage(q,"user");
+  const a=localBrain(q);
 
-  const a = localBrain(q);
-
-  setTimeout(() => {
+  setTimeout(()=>{
     addMessage(a,"bot");
     conversation.push({q,a,time:new Date().toISOString()});
-    if(conversation.length > 300) conversation = conversation.slice(-300);
+    if(conversation.length>300) conversation=conversation.slice(-300);
     saveData();
     say(a);
   },350);
 }
 
-$("send").onclick = sendMessage;
+$("send").onclick=sendMessage;
+$("question").addEventListener("keydown",e=>{if(e.key==="Enter")sendMessage();});
 
-$("question").addEventListener("keydown",e=>{
-  if(e.key === "Enter") sendMessage();
-});
-
-/* RECEPÇÃO DA IA */
-
-const greeting = "Olá! Seja bem-vindo à Paraná Weather AI. Eu sou a inteligência artificial da sua estação meteorológica. Minha função é conversar com você sobre o projeto, explicar como o Arduino e os sensores funcionam, falar sobre meteorologia e ajudar a planejar novas melhorias. Também posso acompanhar as medições que chegam da estação e explicar os gráficos e comparar Guarapuava com outras cidades cadastradas do Paraná. Estou pronta! Vamos explorar o clima juntos?";
+const greeting="Olá! Seja bem-vindo à Paraná Weather AI. Eu sou a inteligência artificial da sua estação meteorológica. Minha função é conversar com você sobre o projeto, explicar como o Arduino e os sensores funcionam, falar sobre meteorologia e ajudar a planejar novas melhorias. Também posso acompanhar as medições que chegam da estação e explicar os gráficos e comparar Guarapuava com outras cidades cadastradas do Paraná. Estou pronta! Vamos explorar o clima juntos?";
 
 function startGreeting() {
   addMessage(greeting,"bot");
@@ -462,58 +395,52 @@ function startGreeting() {
 
 /* RECONHECIMENTO DE VOZ */
 
-$("listen").onclick = () => {
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
+$("listen").onclick=()=>{
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SpeechRecognition) {
-    $("voiceStatus").textContent = "Reconhecimento de voz não disponível neste navegador.";
+    $("voiceStatus").textContent="Reconhecimento de voz não disponível neste navegador.";
     return;
   }
 
-  const rec = new SpeechRecognition();
-  rec.lang = "pt-BR";
-  rec.interimResults = false;
-  rec.maxAlternatives = 1;
+  const rec=new SpeechRecognition();
+  rec.lang="pt-BR";
+  rec.interimResults=false;
+  rec.maxAlternatives=1;
+  $("voiceStatus").textContent="🎙️ Estou ouvindo...";
 
-  $("voiceStatus").textContent = "🎙️ Estou ouvindo...";
-
-  rec.onresult = e => {
-    $("question").value = e.results[0][0].transcript;
+  rec.onresult=e=>{
+    $("question").value=e.results[0][0].transcript;
     sendMessage();
   };
-
-  rec.onerror = () => {
-    $("voiceStatus").textContent = "Não consegui ouvir. Confira a permissão do microfone.";
+  rec.onerror=()=>{$("voiceStatus").textContent="Não consegui ouvir. Confira a permissão do microfone.";};
+  rec.onend=()=>{
+    if(!$("voiceStatus").textContent.includes("Não consegui")) $("voiceStatus").textContent="Voz pronta para conversar.";
   };
 
-  rec.onend = () => {
-    if(!$("voiceStatus").textContent.includes("Não consegui")) {
-      $("voiceStatus").textContent = "Voz pronta para conversar.";
-    }
-  };
-
-  rec.start();
+  try { rec.start(); }
+  catch(e) { $("voiceStatus").textContent="O microfone já está em uso. Tente novamente."; }
 };
 
 /* DADOS DA ESTAÇÃO */
 
 function addReading(r) {
+  if(!Number.isFinite(Number(r.temp)) || !Number.isFinite(Number(r.humidity))) return;
   readings.push(r);
-  if(readings.length > 2000) readings.shift();
+  if(readings.length>2000) readings.shift();
   saveData();
   render();
 }
 
 function parseLine(line) {
-  const p = line.trim().split(/[;,]/);
-  if(p.length < 5) return;
+  const p=line.trim().split(/[;,]/);
+  if(p.length<5) return;
 
-  const t = Number(p[1]);
-  const h = Number(p[2]);
-  const a = Number(p[3]);
-  const d = Number(p[4]);
+  const t=Number(p[1]);
+  const h=Number(p[2]);
+  const a=Number(p[3]);
+  const d=Number(p[4]);
 
-  if([t,h,a,d].some(Number.isNaN)) return;
+  if([t,h,a,d].some(n=>!Number.isFinite(n))) return;
 
   addReading({
     time:new Date().toISOString(),
@@ -524,99 +451,171 @@ function parseLine(line) {
   });
 }
 
-/* CONEXÃO SERIAL CORRIGIDA */
+/* CONEXÃO SERIAL: RECONEXÃO E PORTA JÁ ABERTA */
 
-$("connect").onclick = async () => {
-  if(!("serial" in navigator)) {
-    $("serialMsg").textContent = "Use Chrome ou Edge atualizado em HTTPS para conectar o Arduino.";
-    return;
+async function chooseSerialPort() {
+  if(port) return port;
+
+  const authorized=await navigator.serial.getPorts();
+
+  if(authorized.length) {
+    port=authorized[0];
+  } else {
+    port=await navigator.serial.requestPort();
   }
 
-  // Se já existe um leitor ativo, não tenta abrir novamente.
-  if(serialReading || (port && port.readable && port.readable.locked)) {
-    $("serialMsg").textContent = "Arduino já conectado! Recebendo dados normalmente.";
-    $("connectionStatus").textContent = "● Arduino conectado";
+  return port;
+}
+
+async function closeSerialPort() {
+  if(reader) {
+    try { await reader.cancel(); } catch(e) {}
+    try { reader.releaseLock(); } catch(e) {}
+    reader=null;
+  }
+
+  if(port) {
+    try {
+      if(port.readable && port.readable.locked) {
+        $("serialMsg").textContent="A leitura ainda está sendo encerrada. Aguarde um instante.";
+        return false;
+      }
+
+      await port.close();
+    } catch(e) {
+      // A porta pode já estar fechada ou ter sido desconectada.
+    }
+  }
+
+  serialReading=false;
+  return true;
+}
+
+$("connect").onclick=async()=>{
+  if(!("serial" in navigator)) {
+    $("serialMsg").textContent="Use Chrome ou Edge atualizado em HTTPS para conectar o Arduino.";
     return;
   }
 
   if(serialConnecting) return;
 
-  serialConnecting = true;
-  $("connect").disabled = true;
-  $("serialMsg").textContent = "Conectando ao Arduino...";
+  if(serialReading && reader) {
+    $("serialMsg").textContent="Arduino já conectado! Recebendo dados normalmente.";
+    return;
+  }
+
+  serialConnecting=true;
+  stopSerial=false;
+  $("connect").disabled=true;
+  $("serialMsg").textContent="Preparando conexão USB...";
 
   try {
-    // Reutiliza a porta selecionada anteriormente.
-    if(!port) {
-      port = await navigator.serial.requestPort();
+    await chooseSerialPort();
+
+    // Se a porta já tem um fluxo de leitura válido, reutiliza-o.
+    if(port.readable && !port.readable.locked) {
+      reader=port.readable.getReader();
+    } else {
+      // Se o navegador considera a porta aberta, tenta fechar antes de abrir novamente.
+      if(port.readable && port.readable.locked) {
+        throw new Error("A porta está sendo usada por outra leitura. Feche outras abas do site e o Monitor Serial do Arduino IDE.");
+      }
+
+      try {
+        await port.open({baudRate:9600});
+      } catch(openError) {
+        if(openError.name==="InvalidStateError") {
+          try { await port.close(); } catch(closeError) {}
+          await port.open({baudRate:9600});
+        } else {
+          throw openError;
+        }
+      }
+
+      if(!port.readable) {
+        throw new Error("A porta abriu, mas não disponibilizou dados. Confira o cabo USB e a placa.");
+      }
+
+      reader=port.readable.getReader();
     }
 
-    // Só abre a porta se ela ainda estiver fechada.
-    if(!port.readable) {
-      await port.open({baudRate:9600});
+    serialReading=true;
+    $("serialMsg").textContent="Arduino conectado! Recebendo dados...";
+    $("connectionStatus").textContent="● Arduino conectado";
+
+    const decoder=new TextDecoder();
+    let buffer="";
+
+    while(!stopSerial && reader) {
+      const result=await reader.read();
+
+      if(result.done) break;
+
+      if(result.value) {
+        buffer+=decoder.decode(result.value,{stream:true});
+        const lines=buffer.split(/\r?\n/);
+        buffer=lines.pop() || "";
+
+        for(const line of lines) {
+          if(line.trim()) parseLine(line);
+        }
+
+        // Evita que uma linha incompleta cresça indefinidamente.
+        if(buffer.length>500) buffer="";
+      }
     }
 
-    // Não cria dois leitores para a mesma porta.
-    if(port.readable.locked) {
-      $("serialMsg").textContent = "A porta já está sendo lida. O Arduino continua conectado.";
-      $("connectionStatus").textContent = "● Arduino conectado";
-      return;
-    }
-
-    reader = port.readable.getReader();
-    serialReading = true;
-
-    $("serialMsg").textContent = "Arduino conectado! Recebendo dados...";
-    $("connectionStatus").textContent = "● Arduino conectado";
-
-    const decoder = new TextDecoder();
-    let buffer = "";
-
-    while(true) {
-      const {value,done} = await reader.read();
-
-      if(done) break;
-
-      buffer += decoder.decode(value,{stream:true});
-
-      const lines = buffer.split(/\r?\n/);
-      buffer = lines.pop();
-
-      lines.forEach(line => {
-        if(line.trim()) parseLine(line);
-      });
+    if(!stopSerial) {
+      $("serialMsg").textContent="A conexão foi encerrada. Você pode conectar novamente.";
     }
 
   } catch(e) {
-    $("serialMsg").textContent = "Falha na conexão: " + e.message;
-
-    if(!serialReading) {
-      $("connectionStatus").textContent = "● Modo local";
-    }
+    $("serialMsg").textContent="Falha na conexão: "+(e.message||"Erro desconhecido");
+    $("connectionStatus").textContent="● Modo local";
+    console.error("Erro serial:",e);
 
   } finally {
-    if(reader) {
-      try {
-        reader.releaseLock();
-      } catch(e) {}
+    const oldReader=reader;
+    reader=null;
+    serialReading=false;
+    serialConnecting=false;
+    $("connect").disabled=false;
+
+    if(oldReader) {
+      try { oldReader.releaseLock(); } catch(e) {}
     }
 
-    reader = null;
-    serialReading = false;
-    serialConnecting = false;
-    $("connect").disabled = false;
+    // Fecha a porta ao terminar para permitir uma nova abertura limpa.
+    if(port) {
+      try {
+        await port.close();
+      } catch(e) {
+        // Pode já estar fechada ou desconectada.
+      }
+    }
 
-    if(port && port.readable) {
-      $("connectionStatus").textContent = "● Arduino conectado";
-    } else {
-      $("connectionStatus").textContent = "● Modo local";
+    if(!stopSerial && port) {
+      $("connectionStatus").textContent="● Modo local";
     }
   }
 };
 
+$("disconnect").onclick=async()=>{
+  stopSerial=true;
+
+  if(reader) {
+    try { await reader.cancel(); } catch(e) {}
+  }
+
+  $("serialMsg").textContent="Desconectando Arduino...";
+  $("connectionStatus").textContent="● Modo local";
+  await closeSerialPort();
+  $("serialMsg").textContent="Arduino desconectado. Você pode conectar novamente.";
+};
+
 /* DEMONSTRAÇÃO */
 
-$("demo").onclick = () => {
+$("demo").onclick=()=>{
   for(let i=0;i<12;i++) {
     addReading({
       time:new Date(Date.now()-(11-i)*60000).toISOString(),
@@ -626,14 +625,13 @@ $("demo").onclick = () => {
       hallD:i%2
     });
   }
-
-  $("serialMsg").textContent = "Dados de demonstração carregados. Não são medições reais.";
+  $("serialMsg").textContent="Dados de demonstração carregados. Não são medições reais.";
 };
 
 /* COMPARAÇÃO ENTRE CIDADES */
 
 function getComparisonData() {
-  const data = stations.map(s=>({
+  const data=stations.map(s=>({
     city:s.city,
     temp:Number(s.temp),
     humidity:Number(s.humidity),
@@ -642,7 +640,7 @@ function getComparisonData() {
     id:s.id
   }));
 
-  const last = readings.at(-1);
+  const last=readings[readings.length-1];
 
   if(last) {
     data.unshift({
@@ -669,62 +667,51 @@ function escapeHTML(value) {
 }
 
 function renderComparison() {
-  const data = getComparisonData();
-  const body = $("stationRows");
-
+  const data=getComparisonData();
+  const body=$("stationRows");
   if(!body) return;
 
-  body.innerHTML = stations.length
-    ? stations.slice().reverse().map(s=>
-      `<tr>
+  body.innerHTML=stations.length
+    ? stations.slice().reverse().map(s=>`
+      <tr>
         <td>${escapeHTML(s.city)}</td>
         <td>${fmt(s.temp)} °C</td>
         <td>${fmt(s.humidity)}%</td>
-        <td>${escapeHTML(s.source||"Cadastro manual")}<br><small>${new Date(s.time).toLocaleString("pt-BR")}</small></td>
-        <td><button class="ghost" type="button" data-delete-station="${s.id}">Excluir</button></td>
-      </tr>`
-    ).join("")
+        <td>${escapeHTML(s.source||"Cadastro manual")}<br><small>${s.time?new Date(s.time).toLocaleString("pt-BR"):""}</small></td>
+        <td><button class="ghost" type="button" data-delete-station="${escapeHTML(s.id)}">Excluir</button></td>
+      </tr>`).join("")
     : '<tr><td colspan="5">Cadastre outras cidades para começar a comparação.</td></tr>';
 
-  const warm = data.length ? [...data].sort((a,b)=>b.temp-a.temp)[0] : null;
-  const cold = data.length ? [...data].sort((a,b)=>a.temp-b.temp)[0] : null;
+  const warm=data.length?[...data].sort((a,b)=>b.temp-a.temp)[0]:null;
+  const cold=data.length?[...data].sort((a,b)=>a.temp-b.temp)[0]:null;
 
-  $("warmestCity").textContent = warm ? warm.city : "--";
-  $("warmestTemp").textContent = warm ? fmt(warm.temp)+" °C" : "Sem dados";
+  $("warmestCity").textContent=warm?warm.city:"--";
+  $("warmestTemp").textContent=warm?fmt(warm.temp)+" °C":"Sem dados";
+  $("coldestCity").textContent=cold?cold.city:"--";
+  $("coldestTemp").textContent=cold?fmt(cold.temp)+" °C":"Sem dados";
+  $("cityCount").textContent=data.length;
 
-  $("coldestCity").textContent = cold ? cold.city : "--";
-  $("coldestTemp").textContent = cold ? fmt(cold.temp)+" °C" : "Sem dados";
+  if(stationChart) {
+    stationChart.destroy();
+    stationChart=null;
+  }
 
-  $("cityCount").textContent = data.length;
-
-  if(stationChart) stationChart.destroy();
-
-  const canvas = $("stationChart");
+  const canvas=$("stationChart");
 
   if(canvas) {
-    stationChart = new Chart(canvas,{
+    stationChart=new Chart(canvas,{
       type:"bar",
       data:{
         labels:data.map(x=>x.city),
         datasets:[
-          {
-            label:"Temperatura (°C)",
-            data:data.map(x=>x.temp),
-            backgroundColor:"#4dd9c0"
-          },
-          {
-            label:"Umidade (%)",
-            data:data.map(x=>x.humidity),
-            backgroundColor:"#55c8ff"
-          }
+          {label:"Temperatura (°C)",data:data.map(x=>x.temp),backgroundColor:"#4dd9c0"},
+          {label:"Umidade (%)",data:data.map(x=>x.humidity),backgroundColor:"#55c8ff"}
         ]
       },
       options:{
         responsive:true,
         maintainAspectRatio:true,
-        plugins:{
-          legend:{labels:{color:"#c9d9e7"}}
-        },
+        plugins:{legend:{labels:{color:"#c9d9e7"}}},
         scales:{
           x:{ticks:{color:"#91a7bb"},grid:{color:"#ffffff12"}},
           y:{beginAtZero:true,ticks:{color:"#91a7bb"},grid:{color:"#ffffff12"}}
@@ -733,20 +720,20 @@ function renderComparison() {
     });
   }
 
-  $("comparisonStatus").textContent = data.length
-    ? "Comparação atualizada. Guarapuava usa a última leitura do Arduino; as demais cidades usam os valores cadastrados."
-    : "Aguardando dados do Arduino e cadastro de outras cidades.";
+  $("comparisonStatus").textContent=data.length
+    ?"Comparação atualizada. Guarapuava usa a última leitura do Arduino; as demais cidades usam os valores cadastrados."
+    :"Aguardando dados do Arduino e cadastro de outras cidades.";
 }
 
 $("stationForm").addEventListener("submit",e=>{
   e.preventDefault();
 
-  const city = $("stationCity").value.trim();
-  const temp = Number($("stationTemp").value);
-  const humidity = Number($("stationHumidity").value);
+  const city=$("stationCity").value.trim();
+  const temp=Number($("stationTemp").value);
+  const humidity=Number($("stationHumidity").value);
 
   if(!city || !Number.isFinite(temp) || !Number.isFinite(humidity) || humidity<0 || humidity>100) {
-    $("comparisonStatus").textContent = "Confira a cidade, a temperatura e a umidade (0 a 100%).";
+    $("comparisonStatus").textContent="Confira a cidade, a temperatura e a umidade (0 a 100%).";
     return;
   }
 
@@ -765,11 +752,9 @@ $("stationForm").addEventListener("submit",e=>{
 });
 
 $("stationRows").addEventListener("click",e=>{
-  const button = e.target.closest("[data-delete-station]");
-
+  const button=e.target.closest("[data-delete-station]");
   if(!button) return;
-
-  stations = stations.filter(s=>s.id!==button.dataset.deleteStation);
+  stations=stations.filter(s=>String(s.id)!==button.dataset.deleteStation);
   saveData();
   renderComparison();
 });
@@ -777,104 +762,81 @@ $("stationRows").addEventListener("click",e=>{
 /* GRÁFICOS */
 
 function hourlyData() {
-  const map = new Map();
+  const map=new Map();
 
-  readings.forEach(r => {
-    const date = new Date(r.time);
+  readings.forEach(r=>{
+    const date=new Date(r.time);
+    if(Number.isNaN(date.getTime())) return;
     date.setMinutes(0,0,0);
+    const key=date.toISOString();
 
-    const key = date.toISOString();
+    if(!map.has(key)) map.set(key,{time:date,temp:0,humidity:0,hall:0,count:0});
 
-    if(!map.has(key)) {
-      map.set(key,{
-        time:date,
-        temp:0,
-        humidity:0,
-        hall:0,
-        count:0
-      });
-    }
-
-    const b = map.get(key);
-
-    b.temp += Number(r.temp);
-    b.humidity += Number(r.humidity);
-    b.hall += Number(r.hallA);
+    const b=map.get(key);
+    b.temp+=Number(r.temp)||0;
+    b.humidity+=Number(r.humidity)||0;
+    b.hall+=Number(r.hallA)||0;
     b.count++;
   });
 
-  return [...map.values()]
-    .sort((a,b)=>a.time-b.time)
-    .slice(-24)
-    .map(b=>({
-      time:b.time,
-      temp:b.temp/b.count,
-      humidity:b.humidity/b.count,
-      hall:b.hall/b.count,
-      count:b.count
-    }));
+  return [...map.values()].sort((a,b)=>a.time-b.time).slice(-24).map(b=>({
+    time:b.time,
+    temp:b.temp/b.count,
+    humidity:b.humidity/b.count,
+    hall:b.hall/b.count,
+    count:b.count
+  }));
 }
 
 function makeChart(id,type,data,options={}) {
-  const ctx = $(id);
-
+  const ctx=$(id);
   if(!ctx) return;
 
-  if(charts[id]) charts[id].destroy();
+  if(charts[id]) {
+    charts[id].destroy();
+    delete charts[id];
+  }
 
-  charts[id] = new Chart(ctx,{
+  charts[id]=new Chart(ctx,{
     type,
     data,
     options:{
       responsive:true,
       maintainAspectRatio:true,
-      plugins:{
-        legend:{labels:{color:"#c9d9e7"}}
-      },
-      scales:{
-        x:{ticks:{color:"#91a7bb"},grid:{color:"#ffffff12"}},
-        y:{ticks:{color:"#91a7bb"},grid:{color:"#ffffff12"}}
-      },
+      plugins:{legend:{labels:{color:"#c9d9e7"}}},
       ...options
     }
   });
 }
 
 function drawCharts() {
-  const b = hourlyData();
+  if(typeof Chart==="undefined") {
+    $("chartStatus").textContent="Não foi possível carregar a biblioteca de gráficos. Verifique sua conexão com a internet.";
+    return;
+  }
 
-  const labels = b.map(x=>
-    new Date(x.time).toLocaleTimeString("pt-BR",{
-      hour:"2-digit",
-      minute:"2-digit"
-    })
-  );
+  const b=hourlyData();
+  const labels=b.map(x=>new Date(x.time).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}));
+  const temps=b.map(x=>x.temp);
+  const humidity=b.map(x=>x.humidity);
+  const halls=b.map(x=>x.hall);
 
-  const temps = b.map(x=>x.temp);
-  const humidity = b.map(x=>x.humidity);
-  const halls = b.map(x=>x.hall);
-  const counts = b.map(x=>x.count);
+  const axes={
+    scales:{
+      x:{ticks:{color:"#91a7bb"},grid:{color:"#ffffff12"}},
+      y:{ticks:{color:"#91a7bb"},grid:{color:"#ffffff12"}}
+    }
+  };
 
   makeChart("lineChart","line",{
     labels,
-    datasets:[{
-      label:"Temperatura °C",
-      data:temps,
-      borderColor:"#ffb454",
-      backgroundColor:"#ffb45433",
-      fill:true,
-      tension:.35
-    }]
-  });
+    datasets:[{label:"Temperatura °C",data:temps,borderColor:"#ffb454",backgroundColor:"#ffb45433",fill:true,tension:.35}]
+  },axes);
 
   makeChart("barChart","bar",{
     labels,
-    datasets:[{
-      label:"Temperatura °C",
-      data:temps,
-      backgroundColor:"#4dd9c0"
-    }]
-  });
+    datasets:[{label:"Temperatura °C",data:temps,backgroundColor:"#4dd9c0"}]
+  },axes);
 
   makeChart("pieChart","pie",{
     labels:["Até 20°C","20 a 25°C","25 a 30°C","Acima de 30°C"],
@@ -904,7 +866,7 @@ function drawCharts() {
     labels:["Temperatura","Umidade","Hall analógico"],
     datasets:[{
       label:"Última leitura",
-      data:b.length?[temps.at(-1),humidity.at(-1),halls.at(-1)/10]:[0,0,0],
+      data:b.length?[temps[temps.length-1],humidity[humidity.length-1],halls[halls.length-1]/10]:[0,0,0],
       borderColor:"#b99aff",
       backgroundColor:"#b99aff33"
     }]
@@ -915,12 +877,7 @@ function drawCharts() {
     datasets:[{
       label:"Temperatura",
       data:temps,
-      backgroundColor:labels.map((_,i)=>[
-        "#4dd9c0",
-        "#55c8ff",
-        "#ffb454",
-        "#b99aff"
-      ][i%4])
+      backgroundColor:labels.map((_,i)=>["#4dd9c0","#55c8ff","#ffb454","#b99aff"][i%4])
     }]
   });
 
@@ -930,100 +887,92 @@ function drawCharts() {
       data:b.map(x=>({x:x.temp,y:x.humidity})),
       backgroundColor:"#55c8ff"
     }]
-  });
+  },axes);
 
   makeChart("bubbleChart","bubble",{
     datasets:[{
       label:"Quantidade de leituras por hora",
-      data:b.map((x,i)=>({
-        x:i,
-        y:x.temp,
-        r:Math.min(20,Math.max(4,x.count*3))
-      })),
+      data:b.map((x,i)=>({x:i,y:x.temp,r:Math.min(20,Math.max(4,x.count*3))})),
       backgroundColor:"#4dd9c099"
     }]
-  });
+  },axes);
 
-  $("chartStatus").textContent = b.length
-    ? "Última atualização: "+new Date().toLocaleTimeString("pt-BR")
-    : "Aguardando medições reais.";
+  $("chartStatus").textContent=b.length
+    ?"Última atualização: "+new Date().toLocaleTimeString("pt-BR")
+    :"Aguardando medições reais.";
 }
 
 /* ANÁLISE E PAINEL */
 
 function analyze() {
-  if(!readings.length) {
-    return "Ainda não recebi medições. Conecte o Arduino para começar a acompanhar a estação.";
-  }
+  if(!readings.length) return "Ainda não recebi medições. Conecte o Arduino para começar a acompanhar a estação.";
 
-  const last = readings.at(-1);
-  const temps = readings.map(x=>x.temp);
-  const avg = temps.reduce((a,b)=>a+b,0)/temps.length;
-  const max = Math.max(...temps);
-  const min = Math.min(...temps);
+  const last=readings[readings.length-1];
+  const temps=readings.map(x=>Number(x.temp)).filter(Number.isFinite);
+  const avg=temps.reduce((a,b)=>a+b,0)/temps.length;
+  const max=Math.max(...temps);
+  const min=Math.min(...temps);
 
-  const alert = last.temp>=30
-    ? "Temperatura elevada para os limites definidos neste projeto."
-    : last.temp>25
-    ? "Temperatura em observação."
-    : "Temperatura dentro da faixa normal definida para este projeto.";
+  const alert=last.temp>=30
+    ?"Temperatura elevada para os limites definidos neste projeto."
+    :last.temp>25
+      ?"Temperatura em observação."
+      :"Temperatura dentro da faixa normal definida para este projeto.";
 
   return alert+" Média registrada: "+fmt(avg)+" °C. Mínima: "+fmt(min)+" °C. Máxima: "+fmt(max)+" °C. Umidade atual: "+fmt(last.humidity)+"%.";
 }
 
 function render() {
-  const last = readings.at(-1);
+  const last=readings[readings.length-1];
 
-  $("temp").textContent = last?fmt(last.temp)+" °C":"-- °C";
-  $("humidity").textContent = last?fmt(last.humidity)+" %":"-- %";
-  $("hallA").textContent = last?last.hallA:"--";
-  $("count").textContent = readings.length;
+  $("temp").textContent=last?fmt(last.temp)+" °C":"-- °C";
+  $("humidity").textContent=last?fmt(last.humidity)+" %":"-- %";
+  $("hallA").textContent=last?last.hallA:"--";
+  $("count").textContent=readings.length;
 
-  $("tempNote").textContent = last
-    ? last.temp>=30
-      ? "Temperatura elevada"
-      : last.temp>25
-        ? "Em observação"
-        : "Faixa normal definida"
-    : "Aguardando leitura";
+  $("tempNote").textContent=last
+    ?last.temp>=30?"Temperatura elevada":last.temp>25?"Em observação":"Faixa normal definida"
+    :"Aguardando leitura";
 
-  $("analysis").textContent = analyze();
+  $("analysis").textContent=analyze();
 
-  $("rows").innerHTML = readings.slice(-30).reverse().map(r=>
-    `<tr>
+  $("rows").innerHTML=readings.slice(-30).reverse().map(r=>`
+    <tr>
       <td>${new Date(r.time).toLocaleString("pt-BR")}</td>
       <td>${fmt(r.temp)} °C</td>
       <td>${fmt(r.humidity)}%</td>
-      <td>${r.hallA}</td>
-      <td>${r.hallD}</td>
-    </tr>`
-  ).join("") || '<tr><td colspan="5">Nenhuma medição.</td></tr>';
+      <td>${escapeHTML(r.hallA)}</td>
+      <td>${escapeHTML(r.hallD)}</td>
+    </tr>`).join("")||'<tr><td colspan="5">Nenhuma medição.</td></tr>';
 
   drawCharts();
   renderComparison();
 }
 
-$("speakAnalysis").onclick = () => say(analyze());
+$("speakAnalysis").onclick=()=>say(analyze());
 
 /* EXPORTAÇÃO E LIMPEZA */
 
-$("export").onclick = () => {
-  const csv = [
+$("export").onclick=()=>{
+  const csv=[
     "DataHora;Temperatura;Umidade;HallA0;HallDigital",
     ...readings.map(r=>`${r.time};${r.temp};${r.humidity};${r.hallA};${r.hallD}`)
   ].join("\n");
 
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));
-  a.download = "parana-weather.csv";
+  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="parana-weather.csv";
+  document.body.appendChild(a);
   a.click();
-
-  URL.revokeObjectURL(a.href);
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
-$("clear").onclick = () => {
+$("clear").onclick=()=>{
   if(confirm("Deseja apagar todas as medições deste navegador?")) {
-    readings = [];
+    readings=[];
     saveData();
     render();
   }
@@ -1031,7 +980,7 @@ $("clear").onclick = () => {
 
 /* INICIALIZAÇÃO */
 
-window.addEventListener("load",() => {
+window.addEventListener("load",()=>{
   render();
 
   conversation.slice(-20).forEach(m=>{
@@ -1040,8 +989,11 @@ window.addEventListener("load",() => {
   });
 
   setTimeout(()=>{
-    $("loader").style.opacity = "0";
-    setTimeout(()=>$("loader").remove(),550);
+    const loader=$("loader");
+    if(loader) {
+      loader.style.opacity="0";
+      setTimeout(()=>loader.remove(),550);
+    }
 
     if(!conversation.length) {
       startGreeting();
@@ -1053,7 +1005,10 @@ window.addEventListener("load",() => {
 });
 
 setInterval(()=>{
-  if(!$("loader")) drawCharts();
+  if(!$("loader")) {
+    drawCharts();
+    renderComparison();
+  }
 },60*60*1000);
 
 window.addEventListener("resize",()=>{
@@ -1061,7 +1016,7 @@ window.addEventListener("resize",()=>{
 });
 
 if("speechSynthesis" in window) {
-  speechSynthesis.onvoiceschanged = () => {};
+  speechSynthesis.onvoiceschanged=()=>{};
 }
 </script>
 </body>
