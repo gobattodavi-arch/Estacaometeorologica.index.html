@@ -99,12 +99,13 @@ footer{text-align:center;color:#668096;font-size:11px;padding:25px}
 
 <div class="grid two">
   <article class="card">
-    <h2>🔌 Conectar Arduino</h2>
-    <p class="muted">Conecte sua estação pelo USB. Feche o Monitor Serial antes de conectar.</p>
-    <button id="connect">Conectar Arduino</button>
-    <button id="disconnect" class="ghost">Desconectar</button>
+    <h2>📶 Conectar HC-05 por Bluetooth</h2>
+    <p class="muted">Emparelhe o HC-05 nas configurações Bluetooth do Windows. Depois clique abaixo e escolha a porta serial Bluetooth do HC-05. Não precisa conectar o Arduino por USB.</p>
+    <button id="connect">Conectar HC-05</button>
+    <button id="disconnect" class="ghost">Desconectar HC-05</button>
     <button id="demo" class="ghost">Dados de demonstração</button>
-    <p id="serialMsg" class="msg">Aguardando conexão.</p>
+    <p id="serialMsg" class="msg">Aguardando conexão com o HC-05.</p>
+    <small>O Arduino deve enviar uma linha por leitura, terminada em quebra de linha, a 9600 baud. Formato: temperatura;umidade;HallA0;HallDigital</small>
   </article>
   <article class="card">
     <h2>🧠 Inteligência da estação</h2>
@@ -151,7 +152,7 @@ footer{text-align:center;color:#668096;font-size:11px;padding:25px}
       <tbody id="stationRows"><tr><td colspan="5">Cadastre outras cidades para começar a comparação.</td></tr></tbody>
     </table>
   </div>
-  <p class="compareHint" id="comparisonStatus">Os dados cadastrados ficam salvos neste navegador. A leitura de Guarapuava vem do Arduino conectado.</p>
+  <p class="compareHint" id="comparisonStatus">Os dados cadastrados ficam salvos neste navegador. A leitura de Guarapuava vem do HC-05 conectado.</p>
 </article>
 
 <article class="card">
@@ -295,7 +296,7 @@ function localBrain(question) {
 
   if(q.includes("compar") || q.includes("outras cidades") || q.includes("outras estacoes") || q.includes("mais quente") || q.includes("mais fria") || q.includes("mais frio") || q.includes("menor temperatura") || q.includes("maior temperatura entre")) {
     const all = getComparisonData();
-    if(!all.length) return "Ainda não há dados suficientes para comparar as cidades. Conecte o Arduino para incluir Guarapuava e cadastre outras cidades na seção de comparação.";
+    if(!all.length) return "Ainda não há dados suficientes para comparar as cidades. Conecte o HC-05 para incluir Guarapuava e cadastre outras cidades na seção de comparação.";
     const warm = [...all].sort((a,b)=>b.temp-a.temp)[0];
     const cold = [...all].sort((a,b)=>a.temp-b.temp)[0];
     return "Na comparação cadastrada, a cidade mais quente é "+warm.city+", com "+fmt(warm.temp)+" °C. A mais fria é "+cold.city+", com "+fmt(cold.temp)+" °C. Estou considerando "+all.length+" cidades. Esses valores vêm das medições registradas no site, não de uma previsão automática.";
@@ -317,9 +318,9 @@ function localBrain(question) {
 
   if(q.includes("o que e a estacao") || q.includes("para que serve") || q.includes("objetivo")) return "Nossa estação meteorológica é um projeto de monitoramento ambiental. Ela utiliza sensores conectados ao Arduino para coletar informações do ambiente. O site recebe essas informações, organiza o histórico, apresenta gráficos e permite que a inteligência artificial explique o funcionamento do projeto.";
 
-  if(q.includes("como funciona") || q.includes("funcionamento")) return "O funcionamento acontece em etapas! Primeiro, os sensores captam informações do ambiente. Depois, o Arduino lê os sinais elétricos e envia os valores pela comunicação USB. O navegador recebe os dados, registra tudo no histórico e atualiza os gráficos. Eu fico aqui para explicar o projeto e ajudar a interpretar o que está acontecendo.";
+  if(q.includes("como funciona") || q.includes("funcionamento")) return "O funcionamento acontece em etapas! Primeiro, os sensores captam informações do ambiente. Depois, o Arduino lê os sinais elétricos e envia os valores pela comunicação Bluetooth do HC-05. O navegador recebe os dados, registra tudo no histórico e atualiza os gráficos. Eu fico aqui para explicar o projeto e ajudar a interpretar o que está acontecendo.";
 
-  if(q.includes("arduino")) return "O Arduino é o controlador eletrônico da nossa estação. Ele recebe os sinais dos sensores, transforma esses sinais em valores e envia as informações ao computador. No nosso projeto, a comunicação com o site acontece pela porta USB e pela comunicação serial.";
+  if(q.includes("arduino")) return "O Arduino é o controlador eletrônico da nossa estação. Ele recebe os sinais dos sensores, transforma esses sinais em valores e envia as informações ao computador. No nosso projeto, a comunicação com o site acontece pela porta serial Bluetooth do HC-05.";
 
   if(q.includes("sensor")) return "Os sensores são os sentidos da estação! Eles percebem características físicas do ambiente e transformam essas informações em sinais que o Arduino consegue ler. Podemos adicionar sensores de temperatura, umidade, pressão, chuva, vento e luminosidade.";
 
@@ -432,186 +433,165 @@ function addReading(r) {
 }
 
 function parseLine(line) {
-  const p=line.trim().split(/[;,]/);
-  if(p.length<5) return;
+  const text=String(line).trim();
+  if(!text) return;
 
-  const t=Number(p[1]);
-  const h=Number(p[2]);
-  const a=Number(p[3]);
-  const d=Number(p[4]);
+  if(/[A-Z_]+\s*=/.test(text.toUpperCase())) {
+    const values={};
+    text.split(/[;,]/).forEach(part=>{
+      const pair=part.split("=");
+      if(pair.length<2) return;
+      const key=pair[0].trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+      const value=Number(pair.slice(1).join("=").trim().replace(",","."));
+      if(Number.isFinite(value)) values[key]=value;
+    });
 
-  if([t,h,a,d].some(n=>!Number.isFinite(n))) return;
-
-  addReading({
-    time:new Date().toISOString(),
-    temp:t,
-    humidity:h,
-    hallA:a,
-    hallD:d
-  });
-}
-
-/* CONEXÃO SERIAL: RECONEXÃO E PORTA JÁ ABERTA */
-
-async function chooseSerialPort() {
-  if(port) return port;
-
-  const authorized=await navigator.serial.getPorts();
-
-  if(authorized.length) {
-    port=authorized[0];
-  } else {
-    port=await navigator.serial.requestPort();
+    const t=values.TEMP ?? values.TEMPERATURA;
+    const h=values.UMIDADE ?? values.HUMIDADE ?? values.HUM;
+    const a=values.HALLA ?? values.HALLAO ?? values.HALLANALOGICO ?? values.A0;
+    const d=values.HALLD ?? values.HALLDIGITAL ?? values.DO;
+    if([t,h,a,d].every(v=>Number.isFinite(Number(v)))) {
+      addReading({time:new Date().toISOString(),temp:Number(t),humidity:Number(h),hallA:Number(a),hallD:Number(d)});
+    }
+    return;
   }
 
-  return port;
+  let parts=text.split(/[;,]/).map(x=>x.trim());
+  if(parts.length && /^(DADOS|DATA|SENSOR|LEITURA)$/i.test(parts[0])) parts.shift();
+  const nums=parts.map(x=>Number(x.replace(",", ".")));
+  if(nums.some(n=>!Number.isFinite(n))) return;
+
+  let t,h,a,d;
+  if(nums.length===4) {
+    [t,h,a,d]=nums;
+  } else if(nums.length===5) {
+    [t,h,a,d]=nums.slice(1);
+  } else {
+    return;
+  }
+
+  addReading({time:new Date().toISOString(),temp:t,humidity:h,hallA:a,hallD:d});
 }
 
+/* CONEXÃO BLUETOOTH HC-05
+   Emparelhe o HC-05 no Windows antes de clicar em Conectar.
+   No Chrome/Edge, o HC-05 aparece como uma porta serial Bluetooth.
+   Velocidade padrão do módulo: 9600 baud.
+*/
 async function closeSerialPort() {
+  stopSerial=true;
   if(reader) {
     try { await reader.cancel(); } catch(e) {}
     try { reader.releaseLock(); } catch(e) {}
     reader=null;
   }
-
   if(port) {
-    try {
-      if(port.readable && port.readable.locked) {
-        $("serialMsg").textContent="A leitura ainda está sendo encerrada. Aguarde um instante.";
-        return false;
-      }
-
-      await port.close();
-    } catch(e) {
-      // A porta pode já estar fechada ou ter sido desconectada.
-    }
+    try { await port.close(); } catch(e) {}
   }
-
   serialReading=false;
+  serialConnecting=false;
   return true;
 }
 
 $("connect").onclick=async()=>{
   if(!("serial" in navigator)) {
-    $("serialMsg").textContent="Use Chrome ou Edge atualizado em HTTPS para conectar o Arduino.";
+    $("serialMsg").textContent="Use Chrome ou Edge atualizado em um site HTTPS para conectar o HC-05 por Bluetooth.";
     return;
   }
-
   if(serialConnecting) return;
-
   if(serialReading && reader) {
-    $("serialMsg").textContent="Arduino já conectado! Recebendo dados normalmente.";
+    $("serialMsg").textContent="HC-05 já conectado! Recebendo dados Bluetooth...";
     return;
   }
 
   serialConnecting=true;
   stopSerial=false;
   $("connect").disabled=true;
-  $("serialMsg").textContent="Preparando conexão USB...";
+  $("serialMsg").textContent="Selecione a porta Bluetooth do HC-05...";
 
   try {
-    await chooseSerialPort();
+    // O usuário seleciona a porta COM Bluetooth criada pelo Windows.
+    port=await navigator.serial.requestPort();
 
-    // Se a porta já tem um fluxo de leitura válido, reutiliza-o.
-    if(port.readable && !port.readable.locked) {
-      reader=port.readable.getReader();
-    } else {
-      // Se o navegador considera a porta aberta, tenta fechar antes de abrir novamente.
-      if(port.readable && port.readable.locked) {
-        throw new Error("A porta está sendo usada por outra leitura. Feche outras abas do site e o Monitor Serial do Arduino IDE.");
-      }
-
-      try {
-        await port.open({baudRate:9600});
-      } catch(openError) {
-        if(openError.name==="InvalidStateError") {
-          try { await port.close(); } catch(closeError) {}
-          await port.open({baudRate:9600});
-        } else {
-          throw openError;
-        }
-      }
-
-      if(!port.readable) {
-        throw new Error("A porta abriu, mas não disponibilizou dados. Confira o cabo USB e a placa.");
-      }
-
-      reader=port.readable.getReader();
+    if(port.readable && port.readable.locked) {
+      throw new Error("A porta já está sendo usada por outro programa ou aba. Feche essa conexão e tente novamente.");
     }
 
+    try {
+      await port.open({baudRate:9600});
+    } catch(openError) {
+      if(openError.name==="InvalidStateError") {
+        try { await port.close(); } catch(e) {}
+        await port.open({baudRate:9600});
+      } else {
+        throw openError;
+      }
+    }
+
+    if(!port.readable) throw new Error("A porta abriu, mas não está recebendo dados. Confira se o HC-05 está ligado e emparelhado.");
+
+    reader=port.readable.getReader();
     serialReading=true;
-    $("serialMsg").textContent="Arduino conectado! Recebendo dados...";
-    $("connectionStatus").textContent="● Arduino conectado";
+    $("serialMsg").textContent="HC-05 conectado! Aguardando dados do Arduino...";
+    $("connectionStatus").textContent="● HC-05 conectado";
 
     const decoder=new TextDecoder();
     let buffer="";
-
     while(!stopSerial && reader) {
       const result=await reader.read();
-
       if(result.done) break;
-
       if(result.value) {
         buffer+=decoder.decode(result.value,{stream:true});
         const lines=buffer.split(/\r?\n/);
         buffer=lines.pop() || "";
-
-        for(const line of lines) {
-          if(line.trim()) parseLine(line);
-        }
-
-        // Evita que uma linha incompleta cresça indefinidamente.
+        for(const line of lines) if(line.trim()) parseLine(line);
         if(buffer.length>500) buffer="";
       }
     }
-
-    if(!stopSerial) {
-      $("serialMsg").textContent="A conexão foi encerrada. Você pode conectar novamente.";
-    }
-
+    if(!stopSerial) $("serialMsg").textContent="Conexão Bluetooth encerrada. Você pode conectar novamente.";
   } catch(e) {
-    $("serialMsg").textContent="Falha na conexão: "+(e.message||"Erro desconhecido");
+    $("serialMsg").textContent="Falha na conexão Bluetooth: "+(e.message||"Erro desconhecido");
     $("connectionStatus").textContent="● Modo local";
-    console.error("Erro serial:",e);
-
+    console.error("Erro HC-05:",e);
   } finally {
     const oldReader=reader;
     reader=null;
     serialReading=false;
     serialConnecting=false;
     $("connect").disabled=false;
-
     if(oldReader) {
       try { oldReader.releaseLock(); } catch(e) {}
     }
-
-    // Fecha a porta ao terminar para permitir uma nova abertura limpa.
     if(port) {
-      try {
-        await port.close();
-      } catch(e) {
-        // Pode já estar fechada ou desconectada.
-      }
+      try { await port.close(); } catch(e) {}
     }
-
-    if(!stopSerial && port) {
-      $("connectionStatus").textContent="● Modo local";
-    }
+    if(!stopSerial) $("connectionStatus").textContent="● Modo local";
   }
 };
 
 $("disconnect").onclick=async()=>{
   stopSerial=true;
-
   if(reader) {
     try { await reader.cancel(); } catch(e) {}
   }
-
-  $("serialMsg").textContent="Desconectando Arduino...";
+  $("serialMsg").textContent="Desconectando HC-05...";
   $("connectionStatus").textContent="● Modo local";
   await closeSerialPort();
-  $("serialMsg").textContent="Arduino desconectado. Você pode conectar novamente.";
+  $("serialMsg").textContent="HC-05 desconectado.";
 };
+
+if("serial" in navigator) {
+  navigator.serial.addEventListener("disconnect",event=>{
+    if(port && event.target===port) {
+      stopSerial=true;
+      reader=null;
+      serialReading=false;
+      serialConnecting=false;
+      $("connectionStatus").textContent="● Modo local";
+      $("serialMsg").textContent="HC-05 desconectado. Confira a alimentação e o emparelhamento.";
+    }
+  });
+}
 
 /* DEMONSTRAÇÃO */
 
@@ -647,7 +627,7 @@ function getComparisonData() {
       city:"Guarapuava",
       temp:Number(last.temp),
       humidity:Number(last.humidity),
-      source:"Arduino da estação",
+      source:"Estação via HC-05",
       time:last.time,
       id:"guarapuava-live"
     });
@@ -721,7 +701,7 @@ function renderComparison() {
   }
 
   $("comparisonStatus").textContent=data.length
-    ?"Comparação atualizada. Guarapuava usa a última leitura do Arduino; as demais cidades usam os valores cadastrados."
+    ?"Comparação atualizada. Guarapuava usa a última leitura recebida pelo HC-05; as demais cidades usam os valores cadastrados."
     :"Aguardando dados do Arduino e cadastro de outras cidades.";
 }
 
@@ -905,7 +885,7 @@ function drawCharts() {
 /* ANÁLISE E PAINEL */
 
 function analyze() {
-  if(!readings.length) return "Ainda não recebi medições. Conecte o Arduino para começar a acompanhar a estação.";
+  if(!readings.length) return "Ainda não recebi medições. Conecte o HC-05 para começar a acompanhar a estação.";
 
   const last=readings[readings.length-1];
   const temps=readings.map(x=>Number(x.temp)).filter(Number.isFinite);
